@@ -1,0 +1,44 @@
+<form class="card card--filters" [formGroup]="filterForm" (ngSubmit)="onSubmit()">
+  <div class="form-grid">
+    <label class="form-field">
+      <span>Nombre completo</span>
+      <input
+        type="text"
+        formControlName="nombreCompleto"
+        placeholder="Ej. Juan Pérez"
+      />
+    </label>
+    <label class="form-field">
+      <span>Género</span>
+      <select formControlName="genero">
+        <option value="">Todos</option>
+        <option *ngFor="let genero of generos" [value]="genero.value">
+          {{ genero.label }}
+        </option>
+      </select>
+    </label>
+    <label class="form-field">
+      <span>¿Tiene hijos?</span>
+      <select formControlName="tieneHijos">
+        <option value="">Todos</option>
+        <option *ngFor="let option of hijosOptions" [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </label>
+    <label class="form-field">
+      <span>Fecha nacimiento desde</span>
+      <input type="date" formControlName="fechaNacimientoInicio" />
+    </label>
+    <label class="form-field">
+      <span>Fecha nacimiento hasta</span>
+      <input type="date" formControlName="fechaNacimientoFin" />
+    </label>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Aplicar filtros</button>
+    <button type="button" class="btn btn-secondary" (click)="onReset()">
+      Limpiar
+    </button>
+  </div>
+</form>

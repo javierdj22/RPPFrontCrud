@@ -1,0 +1,80 @@
+<section class="card">
+  <header class="card__header">
+    <div class="card__title">
+      <h2>Listado de trabajadores</h2>
+      <span *ngIf="loading" class="badge">Cargando...</span>
+    </div>
+    <div class="card__actions">
+      <button type="button" class="btn btn-primary" (click)="onCreate()">Nuevo</button>
+      <button
+        type="button"
+        class="btn btn-outline"
+        [disabled]="!selectedTrabajador"
+        (click)="onEdit()"
+      >
+        Editar
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="!selectedTrabajador"
+        (click)="onDelete()"
+      >
+        Eliminar
+      </button>
+    </div>
+  </header>
+
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>ID</th>
+          <th>Nombre</th>
+          <!-- <th>Apellido paterno</th>
+          <th>Apellido materno</th> -->
+          <th>Género</th>
+          <th>Fecha ingreso</th>
+          <th>Estado</th>
+          <th>Hijos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let trabajador of trabajadores"
+          (click)="onSelect(trabajador)"
+          [class.table__row--selected]="trabajador.id === selectedTrabajador?.id"
+        >
+          <td>
+            <input
+              type="radio"
+              name="trabajadorSeleccionado"
+              [checked]="trabajador.id === selectedTrabajador?.id"
+              readonly
+            />
+          </td>
+          <td>{{ trabajador.id }}</td>
+          <td>{{ trabajador.nombreCompleto }}</td>
+          <!-- <td>{{ trabajador.apPaterno || '—' }}</td>
+          <td>{{ trabajador.apMaterno || '—' }}</td> -->
+          <td>{{ trabajador.genero || '—' }}</td>
+          <td>{{ trabajador.fechaIngreso | date : 'short' }}</td>
+          <td>
+            <span
+              class="badge"
+              [class.badge--success]="trabajador.estado"
+              [class.badge--error]="!trabajador.estado"
+            >
+              {{ trabajador.estado ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>{{ obtenerNombresHijos(trabajador) }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="!loading && trabajadores.length === 0" class="empty-state">
+      No hay trabajadores registrados.
+    </p>
+  </div>
+</section>

@@ -1,0 +1,150 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <h1>Gestión de trabajadores</h1>
+      <p class="page__subtitle">
+        Administra los registros de trabajadores del sistema.
+      </p>
+    </div>
+    <button type="button" class="btn btn-outline" (click)="toggleFilters()">
+      {{ showFilters ? 'Ocultar filtros' : 'Mostrar filtros' }}
+    </button>
+  </header>
+
+  <div *ngIf="infoMessage" class="alert alert--info">{{ infoMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert--error">{{ errorMessage }}</div>
+
+  <app-filtro
+    *ngIf="showFilters"
+    [generos]="generos"
+    [hijosOptions]="hijosOptions"
+    (aplicar)="onFilterApply($event)"
+    (limpiar)="onFilterReset()"
+  />
+
+  <app-resultado
+    [trabajadores]="trabajadores"
+    [loading]="loading"
+    [selectedTrabajador]="selectedTrabajador"
+    (crear)="abrirNuevo()"
+    (editar)="abrirEdicion()"
+    (eliminar)="abrirEliminar()"
+    (seleccionar)="seleccionarTrabajador($event)"
+  />
+
+  <div class="modal-backdrop" *ngIf="showModal">
+    <div class="modal">
+      <header class="modal__header">
+        <h2>{{ trabajadorForm.get('id')?.value ? 'Editar trabajador' : 'Nuevo trabajador' }}</h2>
+        <button type="button" class="btn btn-icon" (click)="cerrarModal()">✕</button>
+      </header>
+      <form [formGroup]="trabajadorForm" (ngSubmit)="guardarTrabajador()" class="modal__body">
+        <div class="form-grid two-columns">
+          <label
+            class="form-field"
+            *ngIf="trabajadorForm.get('id')?.value"
+          >
+            <span>ID Persona</span>
+            <input type="number" formControlName="idPersona" />
+          </label>
+          <label class="form-field">
+            <span>Fecha ingreso</span>
+            <input type="datetime-local" formControlName="fechaIngreso" />
+          </label>
+          <label class="form-field checkbox">
+            <input type="checkbox" formControlName="estado" />
+            <span>Activo</span>
+          </label>
+        </div>
+
+        <fieldset formGroupName="persona" class="fieldset">
+          <legend>Datos de la persona</legend>
+          <div class="form-grid two-columns">
+            <label class="form-field">
+              <span>Ap. paterno</span>
+              <input type="text" formControlName="apPaterno" />
+            </label>
+            <label class="form-field">
+              <span>Ap. materno</span>
+              <input type="text" formControlName="apMaterno" />
+            </label>
+            <label class="form-field">
+              <span>Nombres</span>
+              <input type="text" formControlName="nombres" />
+            </label>
+            <label class="form-field">
+              <span>Género</span>
+              <select formControlName="genero">
+                <option value="">Seleccione</option>
+                <option *ngFor="let genero of generos" [value]="genero.value">
+                  {{ genero.label }}
+                </option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Fecha nacimiento</span>
+              <input type="datetime-local" formControlName="fechaNacimiento" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset formArrayName="hijos" class="fieldset">
+          <legend>
+            Hijos
+            <button type="button" class="btn btn-outline btn-sm" (click)="agregarHijo()">Agregar hijo</button>
+          </legend>
+          <div *ngFor="let hijoGroup of hijosForm.controls; let i = index" [formGroupName]="i" class="hijo-row">
+            <div class="form-grid two-columns">
+              <label class="form-field">
+                <span>Nombres</span>
+                <input type="text" formControlName="nombres" />
+              </label>
+              <label class="form-field">
+                <span>Apellido paterno</span>
+                <input type="text" formControlName="apPaterno" />
+              </label>
+              <label class="form-field">
+                <span>Apellido materno</span>
+                <input type="text" formControlName="apMaterno" />
+              </label>
+              <label class="form-field checkbox">
+                <input type="checkbox" formControlName="estado" />
+                <span>Activo</span>
+              </label>
+            </div>
+            <button type="button" class="btn btn-link danger" (click)="eliminarHijo(i)">Quitar</button>
+          </div>
+          <p *ngIf="hijosForm.length === 0" class="empty-state">
+            No se han agregado hijos. Puede añadirlos utilizando el botón anterior.
+          </p>
+        </fieldset>
+
+        <footer class="modal__footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="showDeleteModal">
+    <div class="modal">
+      <header class="modal__header">
+        <h2>Eliminar trabajador</h2>
+      </header>
+      <div class="modal__body">
+        <p>
+          ¿Está seguro de eliminar al trabajador
+          <strong>
+            {{ selectedTrabajador?.nombreCompleto || '' }}
+          </strong
+          >?
+        </p>
+      </div>
+      <footer class="modal__footer">
+        <button type="button" class="btn btn-secondary" (click)="cerrarEliminar()">Cancelar</button>
+        <button type="button" class="btn btn-danger" (click)="confirmarEliminar()">Eliminar</button>
+      </footer>
+    </div>
+  </div>
+</section>
